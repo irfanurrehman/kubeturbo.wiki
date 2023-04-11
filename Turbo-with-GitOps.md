@@ -17,9 +17,73 @@ While it is almost impossible to have integrations with combination and permutat
 For starters, we have already built support for pipelines which use ArgoCD as the CD tool with GitHub or GitLab as the source of truth with ArgoCD configured individually for a cluster. This support as of now works for applications managed as plane resource yamls.
 
 ### ArgoCD integration
-ArgoCD manages the applications via an application custom resource. This application CR per application is created and managed in the ArgoCD system namespace. Turbo leverages this application resource by auto discovering and representing the same as a business application in its supply chain. From the ArgoCD application Turbo can also understand what resources are managed by it and represents the mapping in its supply chain. Turbo can also understand the source of truth details, for example , repo, branch, path, etc. from this ArgoCD application and drive the required change back to the source of truth as a direct commit or via a PR/MR back into the resource yaml stored in the source of truth.
+ArgoCD manages the applications via an application custom resource. This application CR per application is created and managed in the ArgoCD system namespace. Turbo leverages this application resource by auto discovering and representing the same as a business application in its supply chain. From the ArgoCD application Turbo can also understand what resources are managed by it and represents the mapping in its supply chain. 
 
-The below Configuration section assumes that the user has ArgoCD installed and active in the cluster also managed by Turbo. Although Turbo will be able to discover most of the details from the ArgoCD applications created to manage the resources, some details, like git credentials will still be need to be configured in kubeturbo running in the same cluster. 
+As an example the following turbo supply chain shows a view scoped to a business application which also selects the relevant managed resources:
+<img width="584" alt="image" src="https://user-images.githubusercontent.com/10027921/231159005-5cd5d512-ecc6-4ec5-aa86-032eb975af76.png">
+
+The details on the ArgoCD application looks like below in the ArgoCD UI:
+<img width="1828" alt="image" src="https://user-images.githubusercontent.com/10027921/231159477-3eef6c14-688a-4c65-88b3-2c050d218272.png">
+
+Also the detailed resource spec of the ArgoCD application which Turbo uses to discover the details is as below:
+```
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  creationTimestamp: "2023-04-11T07:20:22Z"
+  generation: 113
+  name: gitops-multifile
+  namespace: argocd
+  resourceVersion: "2248997"
+  uid: 9c10f6a5-fbcc-43a8-b04a-976acd29fa6d
+spec:
+  destination:
+    namespace: argocd-test
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: gitops-multifile
+    repoURL: https://github.com/irfanurrehman/Turbo-ScenarioAsCode.git
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+    - RespectIgnoreDifferences=true
+    - PruneLast=true
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+```
+
+Turbo also uses the resources section populated by ArgoCD in the status section of the ArgoCD application to understand the details of the resources managed by the application. A snippet of `status.resources` section of the above application is as below:
+```
+resources:
+  - health:
+      status: Healthy
+    kind: Service
+    name: bee
+    namespace: argocd-test
+    status: Synced
+    version: v1
+  - group: apps
+    health:
+      status: Healthy
+    kind: Deployment
+    name: beekman-change-reconciler
+    namespace: argocd-test
+    status: Synced
+    version: v1
+  - group: apps
+    health:
+      status: Healthy
+    kind: Deployment
+    name: beekman-one-more
+    namespace: argocd-test
+    status: Synced
+    version: v1
+```
+
+Turbo can understand the source of truth details, for example , repo, branch, path, etc. from this ArgoCD application and drive the required change back to the source of truth as a direct commit or via a PR/MR back into the resource yaml stored in the source of truth.
+
+The below Configuration section assumes that the user has ArgoCD installed and active in the cluster also managed by Turbo. Although Turbo will be able to discover most of the details from the ArgoCD applications created to manage the resources, some details, like git credentials will still need to be configured in kubeturbo running in the same cluster. 
 
 ### Configurations
 #### With plane yamls
@@ -134,4 +198,4 @@ To use this pattern ArgoCD app could be configured to skip sync of particular fi
 `spec.ignoreDifferences` allows to not trigger an out of sync when the cluster local value changes. Please find the details and the examples [here](ignoreDifferences).
 `RespectIgnoreDifferences` allows to ignore copying over the original values into the cluster local resources, in case the sync happens because of other field changes as described in ArgoCD documentation [here](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/#respect-ignore-difference-configs).
 
-To utilise this pattern both there options need to be used in the ArgoCD apps.
+To utilise this pattern both options need to be used in the ArgoCD applications.
