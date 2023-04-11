@@ -20,9 +20,11 @@ For starters, we have already built support for pipelines which use ArgoCD as th
 ArgoCD manages the applications via an application custom resource. This application CR per application is created and managed in the ArgoCD system namespace. Turbo leverages this application resource by auto discovering and representing the same as a business application in its supply chain. From the ArgoCD application Turbo can also understand what resources are managed by it and represents the mapping in its supply chain. 
 
 As an example the following turbo supply chain shows a view scoped to a business application which also selects the relevant managed resources:
+
 <img width="584" alt="image" src="https://user-images.githubusercontent.com/10027921/231159005-5cd5d512-ecc6-4ec5-aa86-032eb975af76.png">
 
 The details on the ArgoCD application looks like below in the ArgoCD UI:
+
 <img width="1828" alt="image" src="https://user-images.githubusercontent.com/10027921/231159477-3eef6c14-688a-4c65-88b3-2c050d218272.png">
 
 Also the detailed resource spec of the ArgoCD application which Turbo uses to discover the details is as below:
