@@ -23,7 +23,8 @@ As an example the following turbo supply chain shows a view scoped to a business
 
 <img width="584" alt="image" src="https://user-images.githubusercontent.com/10027921/231159005-5cd5d512-ecc6-4ec5-aa86-032eb975af76.png">
 
-The details on the ArgoCD application looks like below in the ArgoCD UI:
+
+The details of the ArgoCD application looks like below in the ArgoCD UI:
 
 <img width="1828" alt="image" src="https://user-images.githubusercontent.com/10027921/231159477-3eef6c14-688a-4c65-88b3-2c050d218272.png">
 
